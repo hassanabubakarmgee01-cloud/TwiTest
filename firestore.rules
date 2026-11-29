@@ -1,0 +1,253 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all reads and writes unless explicitly matched below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && (
+        request.auth.token.email_verified == true ||
+        request.auth.token.firebase.sign_in_provider == 'phone' ||
+        request.auth.token.firebase.sign_in_provider == 'facebook.com'
+      );
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'gender', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 60
+        && data.email is string
+        && data.email.size() <= 120
+        && data.photoURL is string
+        && data.photoURL.size() <= 40000
+        && (!('gender' in data) || (data.gender is string && data.gender.size() <= 10 && data.gender in ['boy', 'girl']))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuizResult(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'testId', 'testTitle', 'winner', 'scoreA', 'scoreB', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'testId', 'testTitle', 'winner', 'scoreA', 'scoreB', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.testId is string
+        && data.testId.size() <= 32
+        && data.testId in ['who-is-more', 'twin-quiz', 'bestie-test', 'crush-test']
+        && data.testTitle is string
+        && data.testTitle.size() >= 1
+        && data.testTitle.size() <= 60
+        && data.winner is string
+        && data.winner.size() <= 10
+        && data.winner in ['A', 'B', 'tie']
+        && data.scoreA is int
+        && data.scoreA >= 0
+        && data.scoreA <= 5
+        && data.scoreB is int
+        && data.scoreB >= 0
+        && data.scoreB <= 5
+        && data.createdAt is timestamp;
+    }
+
+    function isValidFavoriteQuote(data) {
+      return data.keys().hasAll(['id', 'chapterId', 'createdAt'])
+        && data.keys().hasOnly(['id', 'chapterId', 'createdAt'])
+        && isValidId(data.id)
+        && data.chapterId is string
+        && data.chapterId.size() <= 32
+        && data.chapterId in ['ch1', 'ch2', 'ch3']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidEditHistoryItem(data) {
+      return data.keys().hasAll(['id', 'mediaType', 'fileName', 'summary', 'thumbnailUrl', 'sourceUrl', 'presetId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'mediaType', 'fileName', 'summary', 'thumbnailUrl', 'sourceUrl', 'presetId', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.mediaType is string
+        && data.mediaType.size() <= 16
+        && data.mediaType in ['image', 'video']
+        && data.fileName is string
+        && data.fileName.size() >= 1
+        && data.fileName.size() <= 120
+        && data.summary is string
+        && data.summary.size() >= 1
+        && data.summary.size() <= 120
+        && data.thumbnailUrl is string
+        && data.thumbnailUrl.size() <= 40000
+        && data.sourceUrl is string
+        && data.sourceUrl.size() <= 2048
+        && data.presetId is string
+        && data.presetId.size() <= 48
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomPreset(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'presetId', 'denoise', 'skinGlow', 'autoTouch',
+          'sharpen', 'teethWhiten', 'lipGlow', 'exposure', 'contrast',
+          'shadows', 'temperature', 'clarity', 'vibrance', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'presetId', 'denoise', 'skinGlow', 'autoTouch',
+          'sharpen', 'teethWhiten', 'lipGlow', 'exposure', 'contrast',
+          'shadows', 'temperature', 'clarity', 'vibrance', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 40
+        && data.presetId is string
+        && data.presetId.size() >= 1
+        && data.presetId.size() <= 48
+        && data.denoise is int && data.denoise >= 0 && data.denoise <= 100
+        && data.skinGlow is int && data.skinGlow >= 0 && data.skinGlow <= 100
+        && data.autoTouch is int && data.autoTouch >= 0 && data.autoTouch <= 100
+        && data.sharpen is int && data.sharpen >= 0 && data.sharpen <= 100
+        && data.teethWhiten is int && data.teethWhiten >= 0 && data.teethWhiten <= 100
+        && data.lipGlow is int && data.lipGlow >= 0 && data.lipGlow <= 100
+        && data.exposure is int && data.exposure >= -100 && data.exposure <= 100
+        && data.contrast is int && data.contrast >= -100 && data.contrast <= 100
+        && data.shadows is int && data.shadows >= -100 && data.shadows <= 100
+        && data.temperature is int && data.temperature >= -100 && data.temperature <= 100
+        && data.clarity is int && data.clarity >= 0 && data.clarity <= 100
+        && data.vibrance is int && data.vibrance >= -100 && data.vibrance <= 100
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      // Strictly owner-only get (contains email PII); no collection listing
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'gender', 'updatedAt']);
+
+      allow delete: if false;
+
+      match /favoriteQuotes/{quoteId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(quoteId);
+        allow list: if isOwner(userId);
+        allow create: if isVerified()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(quoteId)
+          && isValidFavoriteQuote(incoming())
+          && incoming().id == quoteId
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerified()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(quoteId);
+      }
+
+      match /editHistory/{historyId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(historyId);
+        allow list: if isOwner(userId);
+        allow create: if isVerified()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(historyId)
+          && isValidEditHistoryItem(incoming())
+          && incoming().id == historyId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(historyId)
+          && isValidEditHistoryItem(incoming())
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['summary', 'thumbnailUrl', 'presetId', 'updatedAt']);
+        allow delete: if isVerified()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(historyId);
+      }
+
+      match /customPresets/{presetId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(presetId);
+        allow list: if isOwner(userId);
+        allow create: if isVerified()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(presetId)
+          && isValidCustomPreset(incoming())
+          && incoming().id == presetId
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerified()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(presetId);
+      }
+    }
+
+    match /quizResults/{resultId} {
+      allow get: if isSignedIn()
+        && isValidId(resultId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerified()
+        && isValidId(resultId)
+        && isValidQuizResult(incoming())
+        && incoming().id == resultId
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isSignedIn()
+        && isValidId(resultId)
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,259 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated TwiTest user profile containing display preferences and private email.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User nickname or display name shown on the TwiTest Home screen.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified account email address, phone number, or provider identifier.",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional avatar URL or compact resized JPEG data URL.",
+          "maxLength": 40000
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["boy", "girl"],
+          "description": "User gender selection determining Boy or Girl twin cartoon avatar.",
+          "maxLength": 10
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "email", "photoURL", "createdAt", "updatedAt"]
+    },
+    "QuizResultRecord": {
+      "title": "QuizResultRecord",
+      "description": "Completed 5-question quiz outcome saved for an authenticated TwiTest player.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Document identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the user who completed the quiz.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testId": {
+          "type": "string",
+          "enum": ["who-is-more", "twin-quiz", "bestie-test", "crush-test"],
+          "maxLength": 32
+        },
+        "testTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "winner": {
+          "type": "string",
+          "enum": ["A", "B", "tie"],
+          "maxLength": 10
+        },
+        "scoreA": {
+          "type": "integer"
+        },
+        "scoreB": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["id", "ownerId", "testId", "testTitle", "winner", "scoreA", "scoreB", "createdAt"]
+    },
+    "FavoriteQuote": {
+      "title": "FavoriteQuote",
+      "description": "Hearted quote saved by a TwiTest reader in the Bestie Note Book.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Quote identifier matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "chapterId": {
+          "type": "string",
+          "enum": ["ch1", "ch2", "ch3"],
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["id", "chapterId", "createdAt"]
+    },
+    "EditHistoryItem": {
+      "title": "EditHistoryItem",
+      "description": "Saved photo or video editing session thumbnail and summary for TwiTest Studio.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "History record identifier matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["image", "video"],
+          "maxLength": 16
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "maxLength": 40000
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "presetId": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["id", "mediaType", "fileName", "summary", "thumbnailUrl", "sourceUrl", "presetId", "createdAt", "updatedAt"]
+    },
+    "CustomPreset": {
+      "title": "CustomPreset",
+      "description": "User-saved custom beauty and filter look preset for TwiTest Studio.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Custom preset identifier matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name chosen by the user for this saved look.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "presetId": {
+          "type": "string",
+          "description": "Base filter preset identifier.",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "denoise": { "type": "integer" },
+        "skinGlow": { "type": "integer" },
+        "autoTouch": { "type": "integer" },
+        "sharpen": { "type": "integer" },
+        "teethWhiten": { "type": "integer" },
+        "lipGlow": { "type": "integer" },
+        "exposure": { "type": "integer" },
+        "contrast": { "type": "integer" },
+        "shadows": { "type": "integer" },
+        "temperature": { "type": "integer" },
+        "clarity": { "type": "integer" },
+        "vibrance": { "type": "integer" },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "presetId",
+        "denoise",
+        "skinGlow",
+        "autoTouch",
+        "sharpen",
+        "teethWhiten",
+        "lipGlow",
+        "exposure",
+        "contrast",
+        "shadows",
+        "temperature",
+        "clarity",
+        "vibrance",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/favoriteQuotes/{quoteId}": {
+      "schema": { "$ref": "#/entities/FavoriteQuote" },
+      "description": "Favorite Bestie Note Book quotes saved by the user."
+    },
+    "/users/{userId}/editHistory/{historyId}": {
+      "schema": { "$ref": "#/entities/EditHistoryItem" },
+      "description": "Recent photo and video edits saved by the user."
+    },
+    "/users/{userId}/customPresets/{presetId}": {
+      "schema": { "$ref": "#/entities/CustomPreset" },
+      "description": "Custom look presets saved by the user."
+    },
+    "/quizResults/{resultId}": {
+      "schema": { "$ref": "#/entities/QuizResultRecord" },
+      "description": "Quiz results owned by authenticated users."
+    }
+  }
+}

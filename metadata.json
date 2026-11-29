@@ -1,0 +1,6 @@
+{
+  "name": "Kroma",
+  "description": "A precision darkroom studio for editing photos and smoothing, sharpening, and grading videos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

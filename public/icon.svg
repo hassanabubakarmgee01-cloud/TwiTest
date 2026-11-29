@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="twitestGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F472B6" />
+      <stop offset="52%" stop-color="#C084FC" />
+      <stop offset="100%" stop-color="#7C3AED" />
+    </linearGradient>
+    <linearGradient id="glassCard" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98" />
+      <stop offset="100%" stop-color="#FAF5FF" stop-opacity="0.94" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#twitestGrad)" />
+  <circle cx="152" cy="148" r="76" fill="#FFFFFF" fill-opacity="0.16" />
+  <circle cx="378" cy="368" r="96" fill="#FFFFFF" fill-opacity="0.12" />
+  <!-- Twin overlapping heart/star badge -->
+  <path
+    d="M214 174c-25-26-66-19-82 11-15 29-3 66 26 91l56 49 56-49c29-25 41-62 26-91-16-30-57-37-82-11z"
+    fill="url(#glassCard)"
+  />
+  <path
+    d="M298 188c-22-23-59-17-73 10-13 26-3 59 23 81l50 44 50-44c26-22 36-55 23-81-14-27-51-33-73-10z"
+    fill="#FDE047"
+    fill-opacity="0.94"
+  />
+  <!-- Sparkle -->
+  <path
+    d="M256 122l9 24 24 9-24 9-9 24-9-24-24-9 24-9z"
+    fill="#FFFFFF"
+  />
+</svg>
