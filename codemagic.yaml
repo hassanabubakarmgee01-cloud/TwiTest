@@ -1,0 +1,53 @@
+workflows:
+  twitest-android:
+    name: TwiTest Android (Google Play .aab)
+    max_build_duration: 60
+    instance_type: linux_x2
+    environment:
+      node: 22
+      java: 17
+    scripts:
+      - name: Install dependencies and build web app
+        script: |
+          npm install
+          npm run build
+      - name: Prepare Capacitor Android project
+        script: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+      - name: Build Android App Bundle (.aab)
+        script: |
+          cd android
+          ./gradlew bundleRelease
+    artifacts:
+      - android/app/build/outputs/**/*.aab
+      - android/app/build/outputs/**/*.apk
+
+  twitest-ios:
+    name: TwiTest iOS (Apple App Store .ipa)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      node: 22
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Install dependencies and build web app
+        script: |
+          npm install
+          npm run build
+      - name: Prepare Capacitor iOS project
+        script: |
+          if [ ! -d "ios" ]; then
+            npx cap add ios
+          fi
+          npx cap sync ios
+      - name: Build iOS archive (.xcarchive)
+        script: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -archivePath build/App.xcarchive archive CODE_SIGNING_ALLOWED=NO
+    artifacts:
+      - ios/App/build/**/*.xcarchive
+      - build/ios/ipa/*.ipa
